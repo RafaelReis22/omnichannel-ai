@@ -181,7 +181,10 @@ function LedgerTable() {
                   </span>
                 </td>
                 <td className="px-4 py-2.5 font-mono">{Number(entry.confidence).toFixed(2)}</td>
-                <td className="max-w-[16rem] truncate px-4 py-2.5 text-ink-soft">
+                <td
+                  className="max-w-[16rem] truncate px-4 py-2.5 text-ink-soft"
+                  title={entry.handoffSummary ?? undefined}
+                >
                   {entry.handoffSummary ?? "—"}
                 </td>
                 <td className="px-4 py-2.5">
