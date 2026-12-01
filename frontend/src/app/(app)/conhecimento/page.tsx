@@ -43,6 +43,7 @@ export default function KnowledgePage() {
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           placeholder="Título (ex.: Política de trocas)"
+          aria-label="Título do documento"
           required
           className="rounded-md border border-line bg-paper px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
         />
@@ -51,6 +52,7 @@ export default function KnowledgePage() {
           onChange={(event) => setContent(event.target.value)}
           placeholder="Conteúdo — escreva como explicaria a um atendente novo."
           rows={6}
+          aria-label="Conteúdo do documento"
           required
           className="resize-y rounded-md border border-line bg-paper px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
         />
@@ -74,17 +76,25 @@ export default function KnowledgePage() {
         {documents?.map((document) => (
           <li
             key={document.id}
-            className="flex items-center justify-between rounded-lg border border-line px-4 py-3"
+            className="flex items-center justify-between gap-4 rounded-lg border border-line bg-paper-raised px-4 py-3"
           >
-            <div>
-              <p className="font-medium">{document.title}</p>
-              <time className="font-mono text-xs text-ink-soft">
-                {new Date(document.createdAt).toLocaleDateString("pt-BR")}
-              </time>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">{document.title}</p>
+              <p className="text-xs text-ink-soft">
+                Publicado em{" "}
+                <time dateTime={document.createdAt}>
+                  {new Date(document.createdAt).toLocaleDateString("pt-BR")}
+                </time>
+              </p>
             </div>
             <button
-              onClick={() => deleteMutation.mutate(document.id)}
-              className="text-sm text-danger underline underline-offset-2 hover:opacity-80"
+              type="button"
+              onClick={() => {
+                if (window.confirm(`Excluir "${document.title}"? A IA deixa de usar este conteúdo nas respostas.`))
+                  deleteMutation.mutate(document.id);
+              }}
+              disabled={deleteMutation.isPending}
+              className="shrink-0 rounded-md border border-line px-2 py-1 text-xs text-ink-soft transition-colors hover:border-danger hover:text-danger disabled:opacity-50"
             >
               Excluir
             </button>
