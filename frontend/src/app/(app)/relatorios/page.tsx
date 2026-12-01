@@ -117,19 +117,38 @@ function DailyBars({ data }: { data: AnalyticsOverview }) {
   if (data.conversationsPerDay.length === 0) {
     return <p className="mt-3 text-sm text-ink-soft">Sem conversas no período.</p>;
   }
-  const max = Math.max(...data.conversationsPerDay.map((d) => d.count));
+  const days = data.conversationsPerDay;
+  const max = Math.max(...days.map((d) => d.count));
+  const peak = days.reduce((best, day) => (day.count > best.count ? day : best), days[0]);
   return (
-    <div className="mt-3 flex h-28 items-end gap-1 rounded-lg border border-line bg-paper-raised p-3">
-      {data.conversationsPerDay.map((day) => (
-        <div
-          key={day.day}
-          title={`${new Date(day.day + "T12:00:00").toLocaleDateString("pt-BR")}: ${day.count}`}
-          className="min-w-1.5 flex-1 rounded-t bg-accent/70 transition-colors hover:bg-accent"
-          style={{ height: `${Math.max(8, (day.count / max) * 100)}%` }}
-        />
-      ))}
+    <div className="mt-3 rounded-lg border border-line bg-paper-raised p-3">
+      <p className="text-xs text-ink-soft">
+        Pico: <span className="font-medium text-ink">{peak.count}</span> em {shortDate(peak.day)}
+      </p>
+      <div
+        className="mt-2 flex h-28 items-end gap-1"
+        role="img"
+        aria-label={`Novas conversas por dia, pico de ${peak.count} em ${shortDate(peak.day)}`}
+      >
+        {days.map((day) => (
+          <div
+            key={day.day}
+            title={`${shortDate(day.day)}: ${day.count}`}
+            className="min-w-1.5 flex-1 rounded-t bg-accent/70 transition-colors hover:bg-accent"
+            style={{ height: `${Math.max(8, (day.count / max) * 100)}%` }}
+          />
+        ))}
+      </div>
+      <div className="mt-1.5 flex justify-between border-t border-line pt-1.5 text-[11px] text-ink-soft">
+        <span>{shortDate(days[0].day)}</span>
+        <span>{shortDate(days[days.length - 1].day)}</span>
+      </div>
     </div>
   );
+}
+
+function shortDate(isoDay: string): string {
+  return new Date(isoDay + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
 }
 
 function DistributionList({
@@ -145,7 +164,7 @@ function DistributionList({
     <ul className="mt-3 flex flex-col gap-2">
       {items.map((item) => (
         <li key={item.label} className="flex items-center gap-3">
-          <span className="w-24 shrink-0 truncate text-sm">{labels[item.label] ?? item.label}</span>
+          <span className="w-32 shrink-0 truncate text-sm">{labels[item.label] ?? item.label}</span>
           <div className="h-4 flex-1 overflow-hidden rounded bg-paper-sunken">
             <div className="h-full rounded bg-accent/70" style={{ width: `${(item.count / max) * 100}%` }} />
           </div>
