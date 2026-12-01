@@ -172,6 +172,26 @@ await shot("09-pipeline");
 await page.click('a[href="/conhecimento"]');
 await page.waitForTimeout(500);
 await shot("10-conhecimento");
+
+// 8c. conhecimento: excluir pede confirmação (cancelar mantém, confirmar remove).
+// Publicar depende do provedor de embeddings; sem ele, o passo é pulado.
+await page.fill('input[aria-label="Título do documento"]', "Doc Auditoria");
+await page.fill('textarea[aria-label="Conteúdo do documento"]', "Horário de atendimento: seg a sex, 9h às 18h.");
+await page.click('button:has-text("Publicar documento")');
+await page.waitForTimeout(2500);
+const knowledgeDoc = page.locator("li", { hasText: "Doc Auditoria" });
+if ((await knowledgeDoc.count()) === 0) {
+  console.log("aviso: publicação na base de conhecimento falhou (provedor de embeddings?) — exclusão não auditada");
+} else {
+  page.once("dialog", (d) => d.dismiss());
+  await knowledgeDoc.locator('button:has-text("Excluir")').click();
+  await page.waitForTimeout(600);
+  if ((await knowledgeDoc.count()) === 0) problems.push("documento de conhecimento excluído sem confirmação");
+  page.once("dialog", (d) => d.accept());
+  await knowledgeDoc.locator('button:has-text("Excluir")').click();
+  await page.waitForTimeout(1000);
+  if ((await knowledgeDoc.count()) > 0) problems.push("documento de conhecimento não sumiu após confirmar exclusão");
+}
 await page.click('a[href="/ia"]');
 await page.waitForTimeout(800);
 await shot("11-ia");

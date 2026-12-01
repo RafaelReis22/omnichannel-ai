@@ -19,7 +19,7 @@ export default function PipelinePage() {
 
   return (
     <div className="flex h-dvh min-h-0 flex-col px-6 py-6">
-      <header className="mb-4 flex items-baseline justify-between">
+      <header className="mb-4 flex items-end justify-between gap-4">
         <div>
           <h1 className="text-lg font-semibold">Pipeline</h1>
           <p className="text-sm text-ink-soft">
@@ -27,8 +27,11 @@ export default function PipelinePage() {
           </p>
         </div>
         {total !== undefined && total > 0 && (
-          <p className="font-mono text-sm text-accent-ink">
-            {total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} em aberto
+          <p className="shrink-0 text-right text-xs text-ink-soft">
+            Em aberto
+            <span className="block text-lg font-semibold tracking-tight text-accent-ink tabular-nums">
+              {total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+            </span>
           </p>
         )}
       </header>
@@ -77,7 +80,7 @@ function StageColumnView({
         if (dealId) onDropDeal(dealId);
         onDragStart(null);
       }}
-      className={`flex w-72 shrink-0 flex-col rounded-lg border transition-colors ${
+      className={`flex w-64 min-w-64 max-w-sm flex-1 flex-col rounded-lg border transition-colors ${
         over && draggingId ? "border-accent bg-accent-soft/50" : "border-line bg-paper-raised/60"
       }`}
     >

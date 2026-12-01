@@ -10,6 +10,15 @@ const STATUS_LABEL: Record<Appointment["status"], string> = {
   CANCELLED: "Cancelado",
 };
 
+function dayHeading(date: Date): string {
+  const full = date.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" });
+  const today = new Date();
+  const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+  if (date.toDateString() === today.toDateString()) return `Hoje · ${full}`;
+  if (date.toDateString() === tomorrow.toDateString()) return `Amanhã · ${full}`;
+  return full;
+}
+
 export default function AgendaPage() {
   const queryClient = useQueryClient();
   const { data: appointments } = useQuery({ queryKey: ["appointments"], queryFn: api.appointments });
@@ -18,12 +27,11 @@ export default function AgendaPage() {
   const doneMutation = useMutation({ mutationFn: api.appointmentDone, onSuccess: invalidate });
   const cancelMutation = useMutation({ mutationFn: api.appointmentCancel, onSuccess: invalidate });
 
-  const byDay = (appointments ?? []).reduce<Record<string, Appointment[]>>((groups, appointment) => {
-    const day = new Date(appointment.scheduledAt).toLocaleDateString("pt-BR", {
-      weekday: "long",
-      day: "2-digit",
-      month: "long",
-    });
+  const sorted = [...(appointments ?? [])].sort(
+    (a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime(),
+  );
+  const byDay = sorted.reduce<Record<string, Appointment[]>>((groups, appointment) => {
+    const day = dayHeading(new Date(appointment.scheduledAt));
     return { ...groups, [day]: [...(groups[day] ?? []), appointment] };
   }, {});
 

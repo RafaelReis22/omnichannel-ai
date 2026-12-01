@@ -55,7 +55,7 @@ export default function InboxPage() {
             aria-label="Busca global"
             className="mt-3 w-full rounded-md border border-line bg-paper-raised px-3 py-1.5 text-sm outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent-soft"
           />
-          <div className="mt-3 flex gap-1.5 overflow-x-auto pb-0.5" role="tablist" aria-label="Filtro de status">
+          <div className="mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label="Filtro de status">
             {FILTERS.map((filter) => (
               <button
                 key={filter.value}
